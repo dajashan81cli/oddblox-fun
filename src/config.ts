@@ -1,10 +1,14 @@
 export const SITE_CONFIG = {
   name: 'oddblox.fun',
   shortName: 'oddblox',
+  siteUrl: 'https://oddblox-fun.vercel.app', // Update if you connect a custom domain later
   tagline: 'Interactive web toys, weird experiments & digital playgrounds',
   subtitle: 'Click any box to play. No logins, no rules.',
   footerNote: 'Made with curiosity, Web Audio synths & far too many Samsung camera rings.',
   creator: 'Oddblox Labs',
+  contactEmail: '', // Optional: add a public business email (e.g. 'hello@yourdomain.com')
+  githubUrl: 'https://github.com/dajashan81cli/oddblox-fun',
+  supportUrl: '', // Optional: paste your free Ko-fi or Buy Me a Coffee URL to show a tip button
 };
 
 /**
@@ -36,4 +40,12 @@ export const ADS_CONFIG = {
   enabled: true,
   scriptSrc: 'https://bauval.org/21/7c4cf79ff0ce0c90ebe4e94af3939b50',
   containerId: 'container-7c4cf79ff0ce0c90ebe4e94af3939b50',
+};
+
+/**
+ * Future Google AdSense settings (for once you attach a custom domain).
+ */
+export const ADSENSE_CONFIG = {
+  enabled: false,
+  client: '', // e.g. 'ca-pub-XXXXXXXXXXXXXXXX'
 };

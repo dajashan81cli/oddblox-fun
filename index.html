@@ -3,11 +3,44 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>oddblox.fun — Interactive Web Toys, Experiments & Weird Stuff</title>
+    <title>oddblox.fun — Free Interactive Web Toys, Build a Samsung Phone &amp; Mini Games</title>
     <meta
       name="description"
-      content="A playful arcade of 36 interactive web toys, games, simulations, and weird experiments — including Build a Samsung Phone, Infinite Craft, The Password Game, Deep Sea, and original creations."
+      content="Play 36 free browser toys &amp; experiments on oddblox.fun — including Build a Samsung Phone (with Unpacked Keynote), Phone Drop Test, Draw a Perfect Circle, Infinite Craft, The Password Game &amp; more."
     />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <meta name="theme-color" content="#111318" />
+    <link rel="canonical" href="https://oddblox-fun.vercel.app/" />
+
+    <!-- Open Graph / Social Sharing -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="oddblox.fun" />
+    <meta property="og:title" content="oddblox.fun — Free Interactive Web Toys &amp; Build a Samsung Phone" />
+    <meta
+      property="og:description"
+      content="36 free interactive web toys, games, simulations &amp; weird experiments. Build your dream (or cursed) Samsung Galaxy phone, drop test it from orbit, draw a perfect circle, and more."
+    />
+    <meta property="og:url" content="https://oddblox-fun.vercel.app/" />
+
+    <!-- Twitter / X -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="oddblox.fun — Interactive Web Toys &amp; Build a Samsung Phone" />
+    <meta
+      name="twitter:description"
+      content="36 free browser toys, games &amp; weird experiments — no logins required."
+    />
+
+    <!-- Structured Data -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebSite",
+        "name": "oddblox.fun",
+        "url": "https://oddblox-fun.vercel.app/",
+        "description": "Free interactive web toys, creative-coding experiments, mini-games and simulators including Build a Samsung Phone and Phone Drop Test."
+      }
+    </script>
+
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -17,6 +50,12 @@
   </head>
   <body class="bg-[#fafafa] text-[#111318] antialiased selection:bg-[#ffe14d] selection:text-[#111318]">
     <div id="root"></div>
+    <noscript>
+      <main style="max-width:720px;margin:40px auto;padding:20px;font-family:system-ui,sans-serif">
+        <h1>oddblox.fun — Free Interactive Web Toys &amp; Experiments</h1>
+        <p>Play 36 free browser experiments including Build a Samsung Phone, Phone Drop Test, Infinite Craft, The Password Game, Draw a Perfect Circle, Falling Sand Lab, The Deep Sea, Space Elevator, and more. Enable JavaScript to play.</p>
+      </main>
+    </noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

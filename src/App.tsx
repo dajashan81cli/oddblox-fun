@@ -8,11 +8,14 @@ import {
   VolumeX,
   Check,
   Sparkles,
+  Coffee,
 } from 'lucide-react';
 import { SITE_CONFIG } from './config';
 import { CATEGORIES, TOY_CATALOG, ToyCategory, getToyById } from './toys/catalog';
 import { CardArt } from './components/CardArt';
 import { AdBanner } from './components/AdBanner';
+import { ToySeoFooter } from './components/ToySeoFooter';
+import { LegalPage, LegalPageId, LEGAL_META } from './pages/LegalPages';
 import { loadStorage, saveStorage } from './utils/storage';
 import { isMuted, subscribeMute, toggleMuted, sfx } from './utils/audio';
 
@@ -59,9 +62,48 @@ const TOY_REGISTRY: Record<string, React.LazyExoticComponent<React.ComponentType
   'reflex-arena': React.lazy(() => import('./toys/ReflexArena')),
 };
 
-function readHashToy(): string | null {
-  const clean = window.location.hash.replace(/^#\/?/, '').trim();
-  return clean && TOY_REGISTRY[clean] ? clean : null;
+const LEGAL_PAGES: LegalPageId[] = ['about', 'privacy', 'terms', 'contact'];
+
+type RouteState =
+  | { kind: 'home' }
+  | { kind: 'toy'; id: string }
+  | { kind: 'legal'; page: LegalPageId };
+
+function parseSlug(raw: string): RouteState {
+  const clean = raw.replace(/^\/+|\/+$/g, '').trim();
+  if (!clean) return { kind: 'home' };
+  if (TOY_REGISTRY[clean]) return { kind: 'toy', id: clean };
+  if ((LEGAL_PAGES as string[]).includes(clean)) return { kind: 'legal', page: clean as LegalPageId };
+  return { kind: 'home' };
+}
+
+function readCurrentRoute(): RouteState {
+  // Upgrade legacy hash URLs (e.g. #/build-a-samsung -> /build-a-samsung) seamlessly
+  const hashClean = window.location.hash.replace(/^#\/?/, '').trim();
+  if (hashClean) {
+    const fromHash = parseSlug(hashClean);
+    if (fromHash.kind !== 'home') {
+      const targetPath = fromHash.kind === 'toy' ? `/${fromHash.id}` : `/${fromHash.page}`;
+      window.history.replaceState(null, '', targetPath);
+      return fromHash;
+    }
+  }
+  return parseSlug(window.location.pathname);
+}
+
+function setHeadMeta(title: string, description: string, canonicalUrl: string) {
+  document.title = title;
+  const setAttr = (selector: string, attr: string, value: string) => {
+    const el = document.querySelector(selector);
+    if (el) el.setAttribute(attr, value);
+  };
+  setAttr('meta[name="description"]', 'content', description);
+  setAttr('meta[property="og:title"]', 'content', title);
+  setAttr('meta[property="og:description"]', 'content', description);
+  setAttr('meta[property="og:url"]', 'content', canonicalUrl);
+  setAttr('meta[name="twitter:title"]', 'content', title);
+  setAttr('meta[name="twitter:description"]', 'content', description);
+  setAttr('link[rel="canonical"]', 'href', canonicalUrl);
 }
 
 const BADGE_STYLE: Record<string, string> = {
@@ -73,7 +115,7 @@ const BADGE_STYLE: Record<string, string> = {
 };
 
 const App: React.FC = () => {
-  const [activeId, setActiveId] = useState<string | null>(() => readHashToy());
+  const [route, setRoute] = useState<RouteState>(() => readCurrentRoute());
   const [category, setCategory] = useState<ToyCategory | 'Saved'>('All');
   const [search, setSearch] = useState('');
   const [muted, setMutedState] = useState(() => isMuted());
@@ -83,15 +125,21 @@ const App: React.FC = () => {
   useEffect(() => subscribeMute(setMutedState), []);
 
   useEffect(() => {
-    const onHash = () => setActiveId(readHashToy());
-    window.addEventListener('hashchange', onHash);
-    return () => window.removeEventListener('hashchange', onHash);
+    const onPop = () => setRoute(readCurrentRoute());
+    window.addEventListener('popstate', onPop);
+    window.addEventListener('hashchange', onPop);
+    return () => {
+      window.removeEventListener('popstate', onPop);
+      window.removeEventListener('hashchange', onPop);
+    };
   }, []);
 
   const openToy = (id: string) => {
     sfx.pop();
-    window.location.hash = `#/${id}`;
-    setActiveId(id);
+    if (window.location.pathname !== `/${id}`) {
+      window.history.pushState(null, '', `/${id}`);
+    }
+    setRoute({ kind: 'toy', id });
     window.scrollTo({ top: 0, behavior: 'auto' });
     if (!played.includes(id)) {
       const next = [...played, id];
@@ -100,12 +148,25 @@ const App: React.FC = () => {
     }
   };
 
-  const goHome = () => {
+  const openLegal = (page: LegalPageId) => {
     sfx.click();
-    window.location.hash = '';
-    setActiveId(null);
+    if (window.location.pathname !== `/${page}`) {
+      window.history.pushState(null, '', `/${page}`);
+    }
+    setRoute({ kind: 'legal', page });
     window.scrollTo({ top: 0, behavior: 'auto' });
   };
+
+  const goHome = () => {
+    sfx.click();
+    if (window.location.pathname !== '/' || window.location.hash) {
+      window.history.pushState(null, '', '/');
+    }
+    setRoute({ kind: 'home' });
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  };
+
+  const activeId = route.kind === 'toy' ? route.id : null;
 
   const surpriseMe = () => {
     const pool = TOY_CATALOG.filter((t) => t.id !== activeId);
@@ -115,6 +176,7 @@ const App: React.FC = () => {
 
   const toggleFav = (id: string, e?: React.MouseEvent) => {
     e?.stopPropagation();
+    e?.preventDefault();
     sfx.click();
     const next = favorites.includes(id) ? favorites.filter((x) => x !== id) : [...favorites, id];
     setFavorites(next);
@@ -143,10 +205,26 @@ const App: React.FC = () => {
   const activeMeta = activeId ? getToyById(activeId) : undefined;
   const ActiveComp = activeId ? TOY_REGISTRY[activeId] : null;
 
-  // Update page title dynamically
+  // Dynamic title, meta description, canonical URL & OG tags
   useEffect(() => {
-    document.title = activeMeta ? `${activeMeta.title} — ${SITE_CONFIG.name}` : `${SITE_CONFIG.name} — Interactive Web Toys & Weird Experiments`;
-  }, [activeMeta]);
+    const base = SITE_CONFIG.siteUrl.replace(/\/+$/, '');
+    if (route.kind === 'toy' && activeMeta) {
+      setHeadMeta(
+        `${activeMeta.title} — ${SITE_CONFIG.name}`,
+        `${activeMeta.subtitle} Play ${activeMeta.title} free in your browser on ${SITE_CONFIG.name}.`,
+        `${base}/${activeMeta.id}`
+      );
+    } else if (route.kind === 'legal') {
+      const meta = LEGAL_META[route.page];
+      setHeadMeta(meta.title, meta.description, `${base}/${route.page}`);
+    } else {
+      setHeadMeta(
+        `${SITE_CONFIG.name} — Free Interactive Web Toys, Build a Samsung Phone & Mini Games`,
+        `Play ${TOY_CATALOG.length} free browser toys & experiments on ${SITE_CONFIG.name} — including Build a Samsung Phone (with Unpacked Keynote), Phone Drop Test, Draw a Perfect Circle, Infinite Craft, The Password Game & more.`,
+        `${base}/`
+      );
+    }
+  }, [route, activeMeta]);
 
   return (
     <div className="min-h-screen flex flex-col bg-[#fafafa] text-[#111318]">
@@ -154,7 +232,7 @@ const App: React.FC = () => {
       <header className="sticky top-0 z-50 bg-white/88 backdrop-blur-md border-b border-slate-200/80">
         <div className="max-w-7xl mx-auto px-4 h-[60px] flex items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
-            {activeId && (
+            {route.kind !== 'home' && (
               <button
                 onClick={goHome}
                 className="p-2 -ml-1 rounded-xl hover:bg-slate-100 text-slate-700 transition"
@@ -163,7 +241,14 @@ const App: React.FC = () => {
                 <ArrowLeft className="w-4 h-4" />
               </button>
             )}
-            <button onClick={goHome} className="flex items-center gap-2 group shrink-0">
+            <a
+              href="/"
+              onClick={(e) => {
+                e.preventDefault();
+                goHome();
+              }}
+              className="flex items-center gap-2 group shrink-0"
+            >
               <span className="w-7 h-7 rounded-lg bg-[#111318] text-yellow-300 font-display font-bold text-sm flex items-center justify-center group-hover:rotate-6 transition-transform">
                 o
               </span>
@@ -171,10 +256,8 @@ const App: React.FC = () => {
                 {SITE_CONFIG.shortName}
                 <span className="text-blue-600">.fun</span>
               </span>
-            </button>
-            {activeMeta && (
-              <span className="hidden sm:inline-block text-slate-300 font-light">/</span>
-            )}
+            </a>
+            {activeMeta && <span className="hidden sm:inline-block text-slate-300 font-light">/</span>}
             {activeMeta && (
               <span className="hidden sm:inline-block font-bold text-sm text-slate-700 truncate">
                 {activeMeta.title}
@@ -183,6 +266,17 @@ const App: React.FC = () => {
           </div>
 
           <div className="flex items-center gap-2 shrink-0">
+            {SITE_CONFIG.supportUrl && (
+              <a
+                href={SITE_CONFIG.supportUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="px-2.5 py-1.5 rounded-xl bg-pink-50 border border-pink-200 text-pink-700 font-bold text-xs flex items-center gap-1 hover:bg-pink-100 transition"
+              >
+                <Coffee className="w-3.5 h-3.5" />
+                <span className="hidden md:inline">Support</span>
+              </a>
+            )}
             {activeId && (
               <button
                 onClick={() => toggleFav(activeId)}
@@ -214,8 +308,12 @@ const App: React.FC = () => {
         </div>
       </header>
 
-      {/* ACTIVE TOY VIEW */}
-      {ActiveComp ? (
+      {/* ACTIVE ROUTE */}
+      {route.kind === 'legal' ? (
+        <main className="flex-1">
+          <LegalPage page={route.page} onGoHome={goHome} />
+        </main>
+      ) : ActiveComp && activeMeta ? (
         <main className="flex-1">
           <Suspense
             fallback={
@@ -227,10 +325,11 @@ const App: React.FC = () => {
           >
             <ActiveComp onOpenToy={openToy} />
           </Suspense>
+          <ToySeoFooter toy={activeMeta} onOpenToy={openToy} />
         </main>
       ) : (
-        /* HOMEPAGE GALLERY (neal.fun inspired) */
-        <main className="flex-1 max-w-6xl w-full mx-auto px-4 pt-10 pb-20">
+        /* HOMEPAGE GALLERY */
+        <main className="flex-1 max-w-6xl w-full mx-auto px-4 pt-10 pb-10">
           {/* Playful Hero Masthead */}
           <section className="text-center mb-10">
             <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white border border-slate-200 text-xs font-bold text-slate-600 shadow-xs mb-4">
@@ -292,7 +391,7 @@ const App: React.FC = () => {
             </div>
           </section>
 
-          {/* Illustrated Card Grid */}
+          {/* Illustrated Card Grid (real <a> links for Google crawlability!) */}
           {!filtered.length ? (
             <div className="text-center py-20 text-slate-500 text-sm font-semibold">
               No toys matched &ldquo;{search}&rdquo;. Try another keyword or hit Surprise Me!
@@ -303,12 +402,13 @@ const App: React.FC = () => {
                 const isFav = favorites.includes(toy.id);
                 const isPlayed = played.includes(toy.id);
                 return (
-                  <div
+                  <a
                     key={toy.id}
-                    onClick={() => openToy(toy.id)}
-                    role="button"
-                    tabIndex={0}
-                    onKeyDown={(e) => e.key === 'Enter' && openToy(toy.id)}
+                    href={`/${toy.id}`}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      openToy(toy.id);
+                    }}
                     className={`group rounded-3xl overflow-hidden bg-white border-2 border-slate-200/90 hover:border-slate-900 shadow-sm hover:shadow-[0_14px_30px_-10px_rgba(17,19,24,0.22)] hover:-translate-y-1 transition-all duration-200 cursor-pointer flex flex-col ${
                       toy.featured && category === 'All' && !search ? 'sm:col-span-2 lg:col-span-2' : ''
                     }`}
@@ -366,27 +466,42 @@ const App: React.FC = () => {
                             {toy.category}
                           </span>
                         </div>
-                        <p className="text-xs text-slate-600 mt-1 leading-relaxed">
-                          {toy.subtitle}
-                        </p>
+                        <p className="text-xs text-slate-600 mt-1 leading-relaxed">{toy.subtitle}</p>
                       </div>
                     </div>
-                  </div>
+                  </a>
                 );
               })}
             </div>
           )}
-
-          <footer className="mt-16 pt-8 border-t border-slate-200 text-center text-xs text-slate-500 space-y-1">
-            <p className="font-semibold text-slate-700">{SITE_CONFIG.name} — Inspired by creative-coding playgrounds across the web.</p>
-            <p>{SITE_CONFIG.footerNote}</p>
-            <p className="text-[11px] text-slate-400">All 36 toys run 100% locally in your browser with saved progress & Web Audio synths. Rename anytime in src/config.ts.</p>
-          </footer>
         </main>
       )}
 
       {/* Persistent non-intrusive ad unit (strictly one container ID in DOM) */}
       <AdBanner />
+
+      {/* Global SEO + Trust / Legal Footer */}
+      <footer className="max-w-6xl w-full mx-auto px-4 pb-10 pt-4 border-t border-slate-200 text-center text-xs text-slate-500 space-y-2">
+        <nav aria-label="Site links" className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 font-semibold text-slate-600">
+          {LEGAL_PAGES.map((p) => (
+            <a
+              key={p}
+              href={`/${p}`}
+              onClick={(e) => {
+                e.preventDefault();
+                openLegal(p);
+              }}
+              className="hover:text-[#111318] hover:underline capitalize transition"
+            >
+              {p === 'privacy' ? 'Privacy Policy' : p === 'terms' ? 'Terms of Service' : p}
+            </a>
+          ))}
+        </nav>
+        <p className="font-semibold text-slate-700">
+          {SITE_CONFIG.name} — Independent fan-made web toy playground.
+        </p>
+        <p className="text-[11px] text-slate-400">{SITE_CONFIG.footerNote}</p>
+      </footer>
     </div>
   );
 };

@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://oddblox-fun.vercel.app/sitemap.xml
