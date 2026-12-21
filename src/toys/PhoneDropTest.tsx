@@ -4,6 +4,7 @@ import { loadStorage, SAMSUNG_STORAGE_KEY, SavedSamsungDesign } from '../utils/s
 import { PartGraphic } from './samsungData';
 import { sfx } from '../utils/audio';
 import { AffiliateLink } from '../components/AffiliateLink';
+import { ShareButton } from '../components/ShareButton';
 
 const HEIGHTS = [
   { id: 'pocket', label: 'Pocket', meters: 1.1, severity: 0.2 },
@@ -271,6 +272,13 @@ const PhoneDropTest: React.FC<{ onOpenToy?: (id: string) => void }> = ({ onOpenT
                   <div className="text-slate-400">Repair Quote</div>
                   <div className="font-mono font-bold text-lg text-emerald-300">${lastReport.bill}</div>
                 </div>
+              </div>
+              <div className="mt-3">
+                <ShareButton
+                  label="Share Drop Report"
+                  text={`My ${phoneName} took -${lastReport.dmg}% damage dropping from ${height.meters.toLocaleString()}m onto ${surface.label} ($${lastReport.bill} repair!) on oddblox.fun`}
+                  className="w-full bg-orange-500 hover:bg-orange-600 text-white"
+                />
               </div>
             </div>
           )}

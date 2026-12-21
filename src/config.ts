@@ -1,10 +1,10 @@
 export const SITE_CONFIG = {
-  name: 'oddbox.fun',
-  shortName: 'oddbox',
+  name: 'oddblox.fun',
+  shortName: 'oddblox',
   tagline: 'Interactive web toys, weird experiments & digital playgrounds',
   subtitle: 'Click any box to play. No logins, no rules.',
   footerNote: 'Made with curiosity, Web Audio synths & far too many Samsung camera rings.',
-  creator: 'Oddbox Labs',
+  creator: 'Oddblox Labs',
 };
 
 /**
@@ -15,7 +15,7 @@ export const SITE_CONFIG = {
 export const AFFILIATE_CONFIG = {
   enabled: true,
   amazonDomain: 'www.amazon.com', // Change to e.g. 'www.amazon.in' or 'www.amazon.co.uk'
-  amazonTag: '', // e.g. 'oddboxfun-20'
+  amazonTag: '', // e.g. 'oddbloxfun-20'
   disclosure:
     'Affiliate link · As an Amazon Associate, we may earn from qualifying purchases. Fan parody — not affiliated with Samsung Electronics.',
 };

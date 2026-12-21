@@ -37,6 +37,7 @@ import {
 } from './samsungData';
 import { Confetti } from '../components/Confetti';
 import { AffiliateLink } from '../components/AffiliateLink';
+import { ShareButton } from '../components/ShareButton';
 
 const DEFAULT_PARTS: SavedPhonePart[] = [
   { uid: 'init-1', partId: 'cam-triple', side: 'back', x: 22, y: 24, scale: 1, rotate: 0, tint: '#1f2937' },
@@ -561,6 +562,11 @@ const BuildSamsungPhone: React.FC<BuildSamsungPhoneProps> = ({ onOpenToy }) => {
           >
             <Play className="w-3.5 h-3.5 fill-current" /> Unpacked Keynote
           </button>
+          <ShareButton
+            label="Share Build"
+            text={`I built the ${phoneName} (${stats.cameraMp}MP, ${stats.batteryMah}mAh, ${stats.weightGrams}g, $${stats.totalPrice.toLocaleString()}) on oddblox.fun!`}
+            className="bg-white border border-slate-200 hover:border-slate-400 text-slate-900"
+          />
         </div>
       </div>
 
@@ -928,6 +934,11 @@ const BuildSamsungPhone: React.FC<BuildSamsungPhoneProps> = ({ onOpenToy }) => {
                 >
                   Flip ({side === 'back' ? 'Front' : 'Back'})
                 </button>
+                <ShareButton
+                  label="Share"
+                  text={`Unveiling my ${phoneName} (${stats.cameraMp}MP, ${stats.batteryMah}mAh, $${stats.totalPrice.toLocaleString()}) on oddblox.fun!`}
+                  className="bg-blue-500 hover:bg-blue-600 text-white"
+                />
                 {onOpenToy && (
                   <button
                     onClick={() => {

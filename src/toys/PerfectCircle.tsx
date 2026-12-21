@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { RotateCcw } from 'lucide-react';
 import { loadStorage, saveStorage } from '../utils/storage';
 import { playTone, sfx } from '../utils/audio';
+import { ShareButton } from '../components/ShareButton';
 
 interface Pt {
   x: number;
@@ -416,6 +417,12 @@ const PerfectCircle: React.FC = () => {
         <span className="px-3 py-2 rounded-xl bg-emerald-50 text-emerald-800 font-mono text-xs font-bold">
           Personal Best: {best.toFixed(1)}%
         </span>
+        {(score !== null || best > 0) && (
+          <ShareButton
+            label={`Share ${(score ?? best).toFixed(1)}%`}
+            text={`I drew a ${(score ?? best).toFixed(1)}% circle on oddblox.fun! Can you beat it?`}
+          />
+        )}
       </div>
     </div>
   );

@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { RotateCcw } from 'lucide-react';
 import { sfx } from '../utils/audio';
+import { ShareButton } from '../components/ShareButton';
 
 interface Dilemma {
   title: string;
@@ -216,9 +217,16 @@ const TrolleyProblems: React.FC = () => {
               </span>
             ))}
           </div>
-          <button onClick={restart} className="px-6 py-3 rounded-xl bg-[#111318] text-white font-bold text-sm inline-flex items-center gap-2">
-            <RotateCcw className="w-4 h-4" /> Play Again
-          </button>
+          <div className="flex flex-wrap justify-center gap-2">
+            <button onClick={restart} className="px-6 py-2.5 rounded-xl bg-[#111318] text-white font-bold text-xs inline-flex items-center gap-2">
+              <RotateCcw className="w-4 h-4" /> Play Again
+            </button>
+            <ShareButton
+              label="Share Receipt"
+              text={`My Moral Receipt on oddblox.fun: ${alignment} (pulled ${pulls}/${DILEMMAS.length} levers)!`}
+              className="bg-red-600 hover:bg-red-700 text-white"
+            />
+          </div>
         </div>
       </div>
     );

@@ -2,6 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { CheckCircle2, XCircle, RotateCcw } from 'lucide-react';
 import { sfx } from '../utils/audio';
 import { Confetti } from '../components/Confetti';
+import { ShareButton } from '../components/ShareButton';
 
 const MONTHS = ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december'];
 const SPONSORS = ['samsung', 'galaxy', 'pepsi', 'shell'];
@@ -170,6 +171,13 @@ const PasswordGame: React.FC = () => {
           <p className="text-sm text-emerald-100 mt-1">
             You survived all 18 rules, kept Paul fed, and avoided an office fire. Go drink some water.
           </p>
+          <div className="mt-3">
+            <ShareButton
+              label="Share Victory"
+              text="I survived all 18 absurd rules of The Password Game on oddblox.fun!"
+              className="bg-white text-emerald-900 hover:bg-emerald-50"
+            />
+          </div>
         </div>
       )}
 

@@ -1,4 +1,4 @@
-# oddbox.fun
+# oddblox.fun
 
 A playful interactive web-toys hub with **36 browser experiments**, anchored by **Build a Samsung Phone** (with Unpacked Keynote mode) and the linked **Phone Drop Test**.
 
