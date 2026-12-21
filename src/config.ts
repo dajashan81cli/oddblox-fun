@@ -2,7 +2,7 @@ export const SITE_CONFIG = {
   name: 'oddbox.fun',
   shortName: 'oddbox',
   tagline: 'Interactive web toys, weird experiments & digital playgrounds',
-  subtitle: 'Click any box to play. No ads, no logins, no rules.',
+  subtitle: 'Click any box to play. No logins, no rules.',
   footerNote: 'Made with curiosity, Web Audio synths & far too many Samsung camera rings.',
   creator: 'Oddbox Labs',
 };
@@ -27,3 +27,13 @@ export function buildAffiliateUrl(query: string): string {
   }
   return `https://${AFFILIATE_CONFIG.amazonDomain}/s?${params.toString()}`;
 }
+
+/**
+ * Display ad settings (Adsterra Native Banner).
+ * Set `enabled: false` to hide ads cleanly anytime.
+ */
+export const ADS_CONFIG = {
+  enabled: true,
+  scriptSrc: 'https://bauval.org/21/7c4cf79ff0ce0c90ebe4e94af3939b50',
+  containerId: 'container-7c4cf79ff0ce0c90ebe4e94af3939b50',
+};

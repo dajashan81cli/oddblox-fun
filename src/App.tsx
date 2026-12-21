@@ -12,6 +12,7 @@ import {
 import { SITE_CONFIG } from './config';
 import { CATEGORIES, TOY_CATALOG, ToyCategory, getToyById } from './toys/catalog';
 import { CardArt } from './components/CardArt';
+import { AdBanner } from './components/AdBanner';
 import { loadStorage, saveStorage } from './utils/storage';
 import { isMuted, subscribeMute, toggleMuted, sfx } from './utils/audio';
 
@@ -383,6 +384,9 @@ const App: React.FC = () => {
           </footer>
         </main>
       )}
+
+      {/* Persistent non-intrusive ad unit (strictly one container ID in DOM) */}
+      <AdBanner />
     </div>
   );
 };
